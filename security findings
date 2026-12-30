@@ -1,0 +1,15 @@
+
+run the project in bash
+  python security_log_analyzer.py sample_security.log
+
+
+Expected findings include:
+Expected findings include:
+Detection	            Expected result
+Failed logins	        5
+Possible brute force	HIGH
+Privilege escalation	HIGH
+Unauthorized access	  HIGH
+Malware detected	    HIGH
+Successful logins	    2
+
