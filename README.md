@@ -151,5 +151,7 @@ Planned improvements include:
 This project demonstrates the application of Python in basic security monitoring and log analysis. It provides practical experience in identifying suspicious events, interpreting security findings, and generating reports that can support SOC operations.
 
 Cybersecurity / Security Operations Center (SOC)- Beginner / Entry-Level
+
+***********
 Geofrey Kungu Kamau
 
