@@ -1,4 +1,4 @@
-# SOC Project 02: Python-Based Security Log Analysis and Threat Detection
+# SOC Project: Python-Based Security Log Analysis and Threat Detection
 
 # Project Overview
 
