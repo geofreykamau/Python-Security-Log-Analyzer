@@ -1,0 +1,154 @@
+
+import re
+import csv
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime
+
+# SOC Security Log Analyzer
+# Author: Your Name
+# Purpose: Identify suspicious activity in security logs.
+
+FAILED_LOGIN_THRESHOLD = 5
+
+SUSPICIOUS_EVENTS = [
+    "FAILED_LOGIN",
+    "UNAUTHORIZED_ACCESS",
+    "PRIVILEGE_ESCALATION",
+    "MALWARE_DETECTED",
+    "ACCOUNT_LOCKOUT"
+]
+
+def analyze_logs(log_file):
+    event_counts = Counter()
+    failed_logins = Counter()
+    ip_events = defaultdict(list)
+    findings = []
+
+    total_lines = 0
+    valid_lines = 0
+
+    pattern = re.compile(
+        r"(?P<timestamp>\S+)\s+"
+        r"IP=(?P<ip>\S+)\s+"
+        r"EVENT=(?P<event>[A-Z_]+)"
+        r"(?:\s+USER=(?P<user>\S+))?"
+    )
+
+    try:
+        with open(log_file, "r", encoding="utf-8") as file:
+            for line in file:
+                total_lines += 1
+                match = pattern.search(line)
+
+                if not match:
+                    continue
+
+                valid_lines += 1
+                data = match.groupdict()
+
+                timestamp = data["timestamp"]
+                ip = data["ip"]
+                event = data["event"]
+                user = data["user"] or "Unknown"
+
+                event_counts[event] += 1
+                ip_events[ip].append(event)
+
+                if event == "FAILED_LOGIN":
+                    failed_logins[ip] += 1
+
+                if event in SUSPICIOUS_EVENTS:
+                    findings.append({
+                        "timestamp": timestamp,
+                        "ip": ip,
+                        "event": event,
+                        "user": user,
+                        "severity": "HIGH" if event in [
+                            "UNAUTHORIZED_ACCESS",
+                            "MALWARE_DETECTED",
+                            "PRIVILEGE_ESCALATION"
+                        ] else "MEDIUM"
+                    })
+
+    except FileNotFoundError:
+        print(f"Error: Log file '{log_file}' not found.")
+        return
+
+    # Detect repeated failed login attempts
+    for ip, attempts in failed_logins.items():
+        if attempts >= FAILED_LOGIN_THRESHOLD:
+            findings.append({
+                "timestamp": datetime.now().isoformat(
+                    timespec="seconds"
+                ),
+                "ip": ip,
+                "event": "POSSIBLE_BRUTE_FORCE",
+                "user": "Multiple/Unknown",
+                "severity": "HIGH"
+            })
+
+    # Display analysis
+    print("\n========== SOC SECURITY LOG REPORT ==========")
+    print(f"Total log lines: {total_lines}")
+    print(f"Valid log entries: {valid_lines}")
+    print(f"Failed login attempts: {sum(failed_logins.values())}")
+
+    print("\n--- Event Summary ---")
+    for event, count in event_counts.items():
+        print(f"{event}: {count}")
+
+    print("\n--- Failed Login Activity ---")
+    for ip, count in failed_logins.items():
+        print(f"{ip}: {count} failed attempts")
+
+    print("\n--- Security Findings ---")
+    if findings:
+        for finding in findings:
+            print(
+                f"[{finding['severity']}] "
+                f"{finding['event']} | "
+                f"IP: {finding['ip']} | "
+                f"User: {finding['user']}"
+            )
+    else:
+        print("No suspicious events identified.")
+
+    # Export findings to CSV
+    if findings:
+        with open(
+            "security_findings.csv",
+            "w",
+            newline="",
+            encoding="utf-8"
+        ) as output:
+            writer = csv.DictWriter(
+                output,
+                fieldnames=[
+                    "timestamp",
+                    "ip",
+                    "event",
+                    "user",
+                    "severity"
+                ]
+            )
+            writer.writeheader()
+            writer.writerows(findings)
+
+        print("\nFindings exported to security_findings.csv")
+
+    print("\n========== ANALYSIS COMPLETE ==========")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="SOC Security Log Analyzer"
+    )
+
+    parser.add_argument(
+        "logfile",
+        help="Path to the security log file"
+    )
+
+    args = parser.parse_args()
+    analyze_logs(args.logfile)
