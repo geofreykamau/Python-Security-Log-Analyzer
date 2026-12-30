@@ -1,0 +1,5 @@
+This project demonstrates several important SOC functions:
+- Log monitoring: Reviewing authentication and security events.
+- Threat detection: Identifying repeated failed login attempts.
+- Incident identification: Highlighting suspicious privilege escalation and unauthorized access events.
+- Security reporting: Exporting findings for further investigation.
