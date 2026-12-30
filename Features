@@ -1,0 +1,8 @@
+Features
+- Reads security logs from a .log file.
+- Identifies failed login attempts.
+- Detects repeated failed logins from the same IP address.
+- Identifies successful logins.
+- Flags suspicious events.
+- Generates a summary report.
+- Exports findings into a CSV file.
